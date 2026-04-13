@@ -1,0 +1,369 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>🔐 Многоязычный менеджер паролей</title>
+<style>
+*{box-sizing:border-box}body{font-family:Segoe UI,Tahoma,Geneva,Verdana,sans-serif;background:linear-gradient(135deg,#667eea 0%,#764ba2 100%);min-height:100vh;padding:20px;margin:0}.container{max-width:1200px;margin:0 auto}.card{background:#fff;border-radius:15px;box-shadow:0 10px 40px rgba(0,0,0,.2);padding:30px;margin-bottom:20px}.header{text-align:center;margin-bottom:30px;color:#fff}.header h1{font-size:2.5em;margin-bottom:10px}.lang-selector{display:flex;gap:10px;justify-content:center;margin-bottom:15px}.lang-btn{background:rgba(255,255,255,0.2);color:white;border:1px solid white;padding:6px 16px;border-radius:30px;cursor:pointer;font-weight:bold}.lang-btn.active{background:white;color:#667eea}label{display:block;margin-bottom:8px;font-weight:600;color:#333}input,textarea{width:100%;padding:12px;border:2px solid #e0e0e0;border-radius:8px;font-size:14px}input:focus,textarea:focus{outline:none;border-color:#667eea}button{background:linear-gradient(135deg,#667eea 0%,#764ba2 100%);color:#fff;border:none;padding:12px 24px;border-radius:8px;font-size:16px;cursor:pointer;margin-right:10px;margin-top:10px}button.danger{background:linear-gradient(135deg,#f56565 0%,#c53030 100%)}button.secondary{background:linear-gradient(135deg,#48bb78 0%,#276749 100%)}button.info{background:linear-gradient(135deg,#4299e1 0%,#2b6cb0 100%)}.hidden{display:none}.grid{display:grid;gap:15px;margin-top:20px}.item{background:#f7f9fc;border-left:4px solid #667eea;padding:15px;border-radius:10px}.site{font-size:1.2em;font-weight:700;margin-bottom:8px}.meta{color:#666;font-size:.92em;margin-bottom:8px}.pw{font-family:monospace;background:#e8e8e8;padding:5px 10px;border-radius:5px;display:inline-block;margin:5px 0}.actions{margin-top:10px}.actions button{padding:5px 12px;font-size:12px}.alert{padding:12px;border-radius:8px;margin-bottom:20px}.alert-success{background:#c6f6d5;color:#22543d;border:1px solid #9ae6b4}.alert-error{background:#fed7d7;color:#742a2a;border:1px solid #fc8181}.alert-info{background:#bee3f8;color:#2c5282;border:1px solid #90cdf4}.stats{background:#e8e8e8;padding:15px;border-radius:10px;margin-top:20px;text-align:center}.lock-button{position:fixed;bottom:20px;right:20px;background:#333;border-radius:50%;width:60px;height:60px;font-size:24px;padding:0}#modal{position:fixed;inset:0;background:rgba(0,0,0,.5);align-items:center;justify-content:center;z-index:1000}#about-modal{position:fixed;inset:0;background:rgba(0,0,0,.5);align-items:center;justify-content:center;z-index:1001}.modal-card{max-width:500px;width:90%;max-height:90%;overflow-y:auto}.row{display:flex;gap:10px;flex-wrap:wrap}.button-group{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}@media (max-width:768px){.card{padding:20px}button{width:100%;margin-bottom:10px}}[dir="rtl"]{direction:rtl;text-align:right}[dir="rtl"] .actions button,[dir="rtl"] button{margin-left:10px;margin-right:0}[dir="rtl"] .item{border-left:none;border-right:4px solid #667eea}.feature-list{list-style:none;padding:0}.feature-list li{padding:8px 0;border-bottom:1px solid #e2e8f0;display:flex;align-items:center;gap:10px}.feature-list li:before{content:"✅";font-size:18px}.about-footer{margin-top:20px;padding-top:15px;border-top:2px solid #667eea;text-align:center;font-weight:bold;color:#2d3748}
+</style>
+</head>
+<body>
+<div class="container">
+  <div class="header">
+    <h1 id="app-title">🔐 مدير كلمات المرور الآمن</h1>
+    <div class="lang-selector">
+      <button class="lang-btn" data-lang="ru">🇷🇺 Русский</button>
+      <button class="lang-btn" data-lang="en">🇬🇧 English</button>
+      <button class="lang-btn" data-lang="ar">🇸🇦 العربية</button>
+    </div>
+    <p id="app-subtitle">ملف HTML واحد + IndexedDB | Single HTML file + IndexedDB | Один HTML-файл + IndexedDB</p>
+  </div>
+  <div id="auth-screen" class="card">
+    <h2 id="auth-title">🔑 دخول</h2>
+    <div id="auth-alert"></div>
+    <div class="form-group"><label id="label-username">👤 اسم المستخدم</label><input id="auth-username" autocomplete="username"></div>
+    <div class="form-group"><label id="label-masterpass">🔒 كلمة المرور الرئيسية</label><input id="auth-password" type="password" autocomplete="current-password"><small id="pass-hint" style="color:#666">الحد الأدنى 6 أحرف | Minimum 6 characters | Минимум 6 символов</small></div>
+    <div class="button-group">
+      <button id="login-btn" onclick="login()">🔓 دخول</button>
+      <button id="register-btn" onclick="register()" class="secondary">📝 تسجيل</button>
+      <button id="about-btn-auth" onclick="showAboutModal()" class="info">ℹ️ معلومات</button>
+    </div>
+  </div>
+  <div id="app-screen" class="hidden">
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px"><h2 id="pass-title">🔐 كلمات المرور الخاصة بك</h2><div><span id="user-name" style="margin-right:15px;color:#667eea"></span><button onclick="logout()" class="danger" id="logout-btn">🚪 خروج</button></div></div>
+      <div id="main-alert"></div>
+      <div class="button-group">
+        <button id="add-pass-btn" onclick="showAddForm()">➕ إضافة كلمة مرور</button>
+        <button id="export-btn" onclick="exportPasswords()">📤 تصدير (مشفر)</button>
+        <button id="import-btn" onclick="importPasswords()">📥 استيراد</button>
+        <button id="generate-btn" onclick="generateAndFillPassword()">🎲 إنشاء كلمة مرور</button>
+        <button id="about-btn-app" onclick="showAboutModal()" class="info">ℹ️ معلومات عن البرنامج</button>
+      </div>
+      <div id="passwords-list" class="grid"></div>
+      <div class="stats" id="stats"></div>
+    </div>
+  </div>
+  <div id="modal" class="hidden"><div class="card modal-card"><h3 id="modal-title">إضافة كلمة مرور</h3><div id="modal-alert"></div><input type="hidden" id="modal-id"><div class="form-group"><label id="modal-site-label">🌐 الموقع/الخدمة *</label><input id="modal-site"></div><div class="form-group"><label id="modal-email-label">📧 البريد الإلكتروني/اسم المستخدم *</label><input id="modal-email"></div><div class="form-group"><label id="modal-pass-label">🔑 كلمة المرور *</label><input id="modal-password" type="password"><button id="modal-generate-btn" onclick="fillGeneratedPassword()" style="margin-top:5px">🎲 إدراج كلمة مرور مولدة</button></div><div class="form-group"><label id="modal-notes-label">📝 ملاحظات</label><textarea id="modal-notes" rows="3"></textarea></div><button id="modal-save-btn" onclick="savePassword()">💾 حفظ</button><button id="modal-cancel-btn" onclick="closeModal()" class="danger">❌ إلغاء</button></div></div>
+  
+  <!-- Модальное окно "О программе" -->
+  <div id="about-modal" class="hidden" onclick="if(event.target===this) closeAboutModal()"><div class="card modal-card"><h3 id="about-title">ℹ️ معلومات عن البرنامج</h3><div id="about-content"></div><button onclick="closeAboutModal()" class="secondary" style="margin-top:15px" id="about-close-btn">إغلاق</button></div></div>
+</div>
+<button class="lock-button" onclick="lock()" id="lock-btn-title">🔒</button>
+
+<script>
+// ==================== МУЛЬТИЯЗЫЧНЫЙ СЛОВАРЬ ====================
+const translations = {
+  ru: {
+    app_title: "🔐 Менеджер паролей",
+    app_subtitle: "Один HTML-файл + IndexedDB",
+    auth_title: "🔑 Вход",
+    label_username: "👤 Имя пользователя",
+    label_masterpass: "🔒 Мастер-пароль",
+    pass_hint: "Минимум 6 символов",
+    login_btn: "🔓 Войти",
+    register_btn: "📝 Зарегистрироваться",
+    about_btn: "ℹ️ О программе",
+    pass_title: "🔐 Ваши пароли",
+    logout_btn: "🚪 Выйти",
+    add_pass_btn: "➕ Добавить пароль",
+    export_btn: "📤 Экспорт (зашифрованный)",
+    import_btn: "📥 Импорт",
+    generate_btn: "🎲 Сгенерировать пароль",
+    lock_btn: "🔒",
+    modal_title_add: "➕ Добавить пароль",
+    modal_title_edit: "✏️ Редактировать пароль",
+    modal_site_label: "🌐 Сайт/Сервис *",
+    modal_email_label: "📧 Email/Логин *",
+    modal_pass_label: "🔑 Пароль *",
+    modal_notes_label: "📝 Заметки",
+    modal_generate_btn: "🎲 Вставить сгенерированный",
+    modal_save_btn: "💾 Сохранить",
+    modal_cancel_btn: "❌ Отмена",
+    copy_login: "📧 Копировать логин",
+    copy_pass: "📋 Копировать",
+    show_btn: "👁️ Показать",
+    edit_btn: "✏️ Редактировать",
+    delete_btn: "🗑️ Удалить",
+    no_passwords: "📭 Нет сохранённых паролей. Нажмите \"Добавить пароль\"",
+    stats_label: "📊 Всего паролей: ",
+    reg_success: "Регистрация успешна! Теперь войдите",
+    user_exists: "Пользователь уже существует",
+    pass_min_length: "Пароль должен быть минимум 6 символов",
+    fill_fields: "Заполните все поля",
+    user_not_found: "Пользователь не найден",
+    wrong_password: "Неверный пароль",
+    lock_message: "🔒 Менеджер заблокирован. Войдите снова.",
+    pass_saved: "Пароль сохранён!",
+    pass_deleted: "Пароль удалён",
+    copied: " скопирован в буфер обмена",
+    generated_success: "Сгенерирован надёжный пароль!",
+    export_success: "Экспорт создан и зашифрован",
+    import_success: "Импортировано ",
+    import_error: "Неверный формат файла",
+    confirm_delete: "Удалить этот пароль?",
+    fill_required: "Заполните обязательные поля (*)",
+    about_title: "ℹ️ О программе",
+    about_text: "<strong>Функции программы:</strong><ul style='margin-top:8px'><li>🔐 Безопасное хранение паролей с шифрованием AES-GCM</li><li>🌍 Поддержка трёх языков: русский, английский, арабский</li><li>📤📥 Экспорт и импорт зашифрованных данных</li><li>🎲 Генератор надёжных паролей</li><li>⏱️ Автоматическая блокировка через 15 минут бездействия</li><li>💾 Все данные хранятся локально в IndexedDB</li><li>🔒 Мастер-пароль для доступа ко всем записям</li><li>📋 Копирование логинов и паролей одним кликом</li></ul>",
+    about_footer: "Сделано Nasser с помощью ИИ",
+    about_close: "Закрыть"
+  },
+  en: {
+    app_title: "🔐 Password Manager",
+    app_subtitle: "Single HTML file + IndexedDB",
+    auth_title: "🔑 Login",
+    label_username: "👤 Username",
+    label_masterpass: "🔒 Master Password",
+    pass_hint: "Minimum 6 characters",
+    login_btn: "🔓 Login",
+    register_btn: "📝 Register",
+    about_btn: "ℹ️ About",
+    pass_title: "🔐 Your Passwords",
+    logout_btn: "🚪 Logout",
+    add_pass_btn: "➕ Add Password",
+    export_btn: "📤 Export (encrypted)",
+    import_btn: "📥 Import",
+    generate_btn: "🎲 Generate Password",
+    lock_btn: "🔒",
+    modal_title_add: "➕ Add Password",
+    modal_title_edit: "✏️ Edit Password",
+    modal_site_label: "🌐 Website/Service *",
+    modal_email_label: "📧 Email/Login *",
+    modal_pass_label: "🔑 Password *",
+    modal_notes_label: "📝 Notes",
+    modal_generate_btn: "🎲 Insert generated",
+    modal_save_btn: "💾 Save",
+    modal_cancel_btn: "❌ Cancel",
+    copy_login: "📧 Copy login",
+    copy_pass: "📋 Copy",
+    show_btn: "👁️ Show",
+    edit_btn: "✏️ Edit",
+    delete_btn: "🗑️ Delete",
+    no_passwords: "📭 No saved passwords. Click \"Add Password\"",
+    stats_label: "📊 Total passwords: ",
+    reg_success: "Registration successful! Please login",
+    user_exists: "User already exists",
+    pass_min_length: "Password must be at least 6 characters",
+    fill_fields: "Fill all fields",
+    user_not_found: "User not found",
+    wrong_password: "Wrong password",
+    lock_message: "🔒 Manager locked. Please login again.",
+    pass_saved: "Password saved!",
+    pass_deleted: "Password deleted",
+    copied: " copied to clipboard",
+    generated_success: "Strong password generated!",
+    export_success: "Export created and encrypted",
+    import_success: "Imported ",
+    import_error: "Invalid file format",
+    confirm_delete: "Delete this password?",
+    fill_required: "Please fill required fields (*)",
+    about_title: "ℹ️ About",
+    about_text: "<strong>Features:</strong><ul style='margin-top:8px'><li>🔐 Secure password storage with AES-GCM encryption</li><li>🌍 Three languages support: Russian, English, Arabic</li><li>📤📥 Encrypted export and import</li><li>🎲 Strong password generator</li><li>⏱️ Auto-lock after 15 minutes of inactivity</li><li>💾 All data stored locally in IndexedDB</li><li>🔒 Master password to access all records</li><li>📋 One-click copy logins and passwords</li></ul>",
+    about_footer: "Made by Nasser with AI",
+    about_close: "Close"
+  },
+  ar: {
+    app_title: "🔐 مدير كلمات المرور",
+    app_subtitle: "ملف HTML واحد + IndexedDB",
+    auth_title: "🔑 دخول",
+    label_username: "👤 اسم المستخدم",
+    label_masterpass: "🔒 كلمة المرور الرئيسية",
+    pass_hint: "الحد الأدنى 6 أحرف",
+    login_btn: "🔓 دخول",
+    register_btn: "📝 تسجيل",
+    about_btn: "ℹ️ معلومات",
+    pass_title: "🔐 كلمات المرور الخاصة بك",
+    logout_btn: "🚪 خروج",
+    add_pass_btn: "➕ إضافة كلمة مرور",
+    export_btn: "📤 تصدير (مشفر)",
+    import_btn: "📥 استيراد",
+    generate_btn: "🎲 إنشاء كلمة مرور",
+    lock_btn: "🔒",
+    modal_title_add: "➕ إضافة كلمة مرور",
+    modal_title_edit: "✏️ تعديل كلمة المرور",
+    modal_site_label: "🌐 الموقع/الخدمة *",
+    modal_email_label: "📧 البريد الإلكتروني/اسم المستخدم *",
+    modal_pass_label: "🔑 كلمة المرور *",
+    modal_notes_label: "📝 ملاحظات",
+    modal_generate_btn: "🎲 إدراج كلمة مرور مولدة",
+    modal_save_btn: "💾 حفظ",
+    modal_cancel_btn: "❌ إلغاء",
+    copy_login: "📧 نسخ اسم المستخدم",
+    copy_pass: "📋 نسخ",
+    show_btn: "👁️ إظهار",
+    edit_btn: "✏️ تعديل",
+    delete_btn: "🗑️ حذف",
+    no_passwords: "📭 لا توجد كلمات مرور محفوظة. اضغط \"إضافة كلمة مرور\"",
+    stats_label: "📊 إجمالي كلمات المرور: ",
+    reg_success: "تم التسجيل بنجاح! قم بتسجيل الدخول الآن",
+    user_exists: "المستخدم موجود بالفعل",
+    pass_min_length: "يجب أن تتكون كلمة المرور من 6 أحرف على الأقل",
+    fill_fields: "املأ جميع الحقول",
+    user_not_found: "المستخدم غير موجود",
+    wrong_password: "كلمة مرور خاطئة",
+    lock_message: "🔒 تم قفل المدير. يرجى تسجيل الدخول مرة أخرى.",
+    pass_saved: "تم حفظ كلمة المرور!",
+    pass_deleted: "تم حذف كلمة المرور",
+    copied: " تم النسخ إلى الحافظة",
+    generated_success: "تم إنشاء كلمة مرور قوية!",
+    export_success: "تم إنشاء ملف التصدير بشكل مشفر",
+    import_success: "تم استيراد ",
+    import_error: "تنسيق الملف غير صالح",
+    confirm_delete: "هل تريد حذف كلمة المرور هذه؟",
+    fill_required: "يرجى ملء الحقول الإلزامية (*)",
+    about_title: "ℹ️ معلومات عن البرنامج",
+    about_text: "<strong>وظائف البرنامج:</strong><ul style='margin-top:8px'><li>🔐 تخزين آمن لكلمات المرور مع تشفير AES-GCM</li><li>🌍 دعم ثلاث لغات: العربية، الإنجليزية، الروسية</li><li>📤📥 تصدير واستيراد البيانات بشكل مشفر</li><li>🎲 مولد كلمات مرور قوية</li><li>⏱️ قفل تلقائي بعد 15 دقيقة من عدم النشاط</li><li>💾 جميع البيانات مخزنة محلياً في IndexedDB</li><li>🔒 كلمة مرور رئيسية للوصول إلى جميع السجلات</li><li>📋 نسخ أسماء المستخدمين وكلمات المرور بنقرة واحدة</li></ul>",
+    about_footer: "تم بواسطة Nasser بمساعدة الذكاء الاصطناعي",
+    about_close: "إغلاق"
+  }
+};
+
+let currentLang = localStorage.getItem('app_lang') || 'ru';
+let currentUser=null,currentMasterPassword=null,decryptedPasswords=[],inactivityTimer=null,db=null;
+const DB_NAME='pwm_db',DB_VERSION=1;
+
+// ==================== ЯЗЫКОВЫЕ ФУНКЦИИ ====================
+function t(key) {
+  return translations[currentLang]?.[key] || translations.ru[key] || key;
+}
+
+function applyLanguage() {
+  document.getElementById('app-title').innerText = t('app_title');
+  document.getElementById('app-subtitle').innerText = t('app_subtitle');
+  document.getElementById('auth-title').innerText = t('auth_title');
+  document.getElementById('label-username').innerText = t('label_username');
+  document.getElementById('label-masterpass').innerText = t('label_masterpass');
+  document.getElementById('pass-hint').innerText = t('pass_hint');
+  document.getElementById('login-btn').innerText = t('login_btn');
+  document.getElementById('register-btn').innerText = t('register_btn');
+  if(document.getElementById('about-btn-auth')) document.getElementById('about-btn-auth').innerText = t('about_btn');
+  if(document.getElementById('about-btn-app')) document.getElementById('about-btn-app').innerText = t('about_btn');
+  document.getElementById('pass-title').innerText = t('pass_title');
+  document.getElementById('logout-btn').innerText = t('logout_btn');
+  document.getElementById('add-pass-btn').innerText = t('add_pass_btn');
+  document.getElementById('export-btn').innerText = t('export_btn');
+  document.getElementById('import-btn').innerText = t('import_btn');
+  document.getElementById('generate-btn').innerText = t('generate_btn');
+  document.getElementById('lock-btn-title').innerText = t('lock_btn');
+  document.getElementById('modal-site-label').innerText = t('modal_site_label');
+  document.getElementById('modal-email-label').innerText = t('modal_email_label');
+  document.getElementById('modal-pass-label').innerText = t('modal_pass_label');
+  document.getElementById('modal-notes-label').innerText = t('modal_notes_label');
+  document.getElementById('modal-generate-btn').innerText = t('modal_generate_btn');
+  document.getElementById('modal-save-btn').innerText = t('modal_save_btn');
+  document.getElementById('modal-cancel-btn').innerText = t('modal_cancel_btn');
+  
+  const dir = currentLang === 'ar' ? 'rtl' : 'ltr';
+  document.body.setAttribute('dir', dir);
+  document.documentElement.lang = currentLang;
+  
+  document.querySelectorAll('.lang-btn').forEach(btn => {
+    if(btn.dataset.lang === currentLang) btn.classList.add('active');
+    else btn.classList.remove('active');
+  });
+  localStorage.setItem('app_lang', currentLang);
+  
+  if(document.getElementById('about-title')) document.getElementById('about-title').innerText = t('about_title');
+  if(document.getElementById('about-close-btn')) document.getElementById('about-close-btn').innerText = t('about_close');
+  renderPasswords();
+}
+
+function setLanguage(lang) {
+  currentLang = lang;
+  applyLanguage();
+  if(document.getElementById('modal-title').innerText !== '') {
+    if(document.getElementById('modal-id').value) document.getElementById('modal-title').innerText = t('modal_title_edit');
+    else document.getElementById('modal-title').innerText = t('modal_title_add');
+  }
+}
+
+// ==================== МОДАЛЬНОЕ ОКНО "О ПРОГРАММЕ" ====================
+function showAboutModal() {
+  const modal = document.getElementById('about-modal');
+  const content = document.getElementById('about-content');
+  content.innerHTML = `
+    <div>${t('about_text')}</div>
+    <div class="about-footer">${t('about_footer')}</div>
+  `;
+  modal.classList.remove('hidden');
+  modal.style.display = 'flex';
+}
+
+function closeAboutModal() {
+  const modal = document.getElementById('about-modal');
+  modal.classList.add('hidden');
+  modal.style.display = 'none';
+}
+
+// ==================== ОСНОВНАЯ ЛОГИКА ====================
+function openDB(){return new Promise((resolve,reject)=>{const req=indexedDB.open(DB_NAME,DB_VERSION);req.onupgradeneeded=e=>{const d=e.target.result;if(!d.objectStoreNames.contains('users')) d.createObjectStore('users',{keyPath:'username'});if(!d.objectStoreNames.contains('passwords')) d.createObjectStore('passwords',{keyPath:'key'});};req.onsuccess=e=>{db=e.target.result;resolve(db)};req.onerror=()=>reject(req.error);});}
+function tx(store,mode='readonly'){return db.transaction(store,mode).objectStore(store)}
+function idbGet(store,key){return new Promise((resolve,reject)=>{const r=tx(store).get(key);r.onsuccess=()=>resolve(r.result||null);r.onerror=()=>reject(r.error)})}
+function idbPut(store,val){return new Promise((resolve,reject)=>{const r=tx(store,'readwrite').put(val);r.onsuccess=()=>resolve();r.onerror=()=>reject(r.error)})}
+function idbDel(store,key){return new Promise((resolve,reject)=>{const r=tx(store,'readwrite').delete(key);r.onsuccess=()=>resolve();r.onerror=()=>reject(r.error)})}
+function idbAllPasswords(){return new Promise((resolve,reject)=>{const r=tx('passwords').getAll();r.onsuccess=()=>resolve(r.result||[]);r.onerror=()=>reject(r.error)})}
+async function deriveKey(masterPassword,salt){const enc=new TextEncoder();const km=await crypto.subtle.importKey('raw',enc.encode(masterPassword),'PBKDF2',false,['deriveKey']);return crypto.subtle.deriveKey({name:'PBKDF2',salt,iterations:100000,hash:'SHA-256'},km,{name:'AES-GCM',length:256},false,['encrypt','decrypt'])}
+async function encryptData(data,masterPassword){const enc=new TextEncoder();const salt=crypto.getRandomValues(new Uint8Array(16));const iv=crypto.getRandomValues(new Uint8Array(12));const key=await deriveKey(masterPassword,salt);const encrypted=await crypto.subtle.encrypt({name:'AES-GCM',iv},key,enc.encode(JSON.stringify(data)));return {salt:Array.from(salt),iv:Array.from(iv),data:Array.from(new Uint8Array(encrypted))}}
+async function decryptData(pkg,masterPassword){const salt=new Uint8Array(pkg.salt),iv=new Uint8Array(pkg.iv),data=new Uint8Array(pkg.data);const key=await deriveKey(masterPassword,salt);const dec=await crypto.subtle.decrypt({name:'AES-GCM',iv},key,data);return JSON.parse(new TextDecoder().decode(dec))}
+async function hashPassword(password){const hash=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(password));return Array.from(new Uint8Array(hash)).map(b=>b.toString(16).padStart(2,'0')).join('')}
+function showAlert(message,type){document.getElementById('main-alert').innerHTML=`<div class="alert alert-${type}">${message}</div>`;setTimeout(()=>document.getElementById('main-alert').innerHTML='',3000)}
+function showAuthAlert(message,type){document.getElementById('auth-alert').innerHTML=`<div class="alert alert-${type}">${message}</div>`;setTimeout(()=>document.getElementById('auth-alert').innerHTML='',3000)}
+function showModalAlert(message,type){document.getElementById('modal-alert').innerHTML=`<div class="alert alert-${type}">${message}</div>`;setTimeout(()=>document.getElementById('modal-alert').innerHTML='',3000)}
+function clearModalAlert(){document.getElementById('modal-alert').innerHTML=''}
+function resetInactivityTimer(){clearTimeout(inactivityTimer);if(currentUser) inactivityTimer=setTimeout(lock,15*60*1000)}
+
+async function register(){
+  const username=document.getElementById('auth-username').value.trim(),password=document.getElementById('auth-password').value;
+  if(!username||!password) return showAuthAlert(t('fill_fields'),'error');
+  if(password.length<6) return showAuthAlert(t('pass_min_length'),'error');
+  const user=await idbGet('users',username);
+  if(user) return showAuthAlert(t('user_exists'),'error');
+  await idbPut('users',{username,hash:await hashPassword(password),created:new Date().toISOString()});
+  showAuthAlert(t('reg_success'),'success');
+  document.getElementById('auth-username').value='';document.getElementById('auth-password').value='';
+}
+async function login(){
+  const username=document.getElementById('auth-username').value.trim(),password=document.getElementById('auth-password').value;
+  if(!username||!password) return showAuthAlert(t('fill_fields'),'error');
+  const user=await idbGet('users',username);
+  if(!user) return showAuthAlert(t('user_not_found'),'error');
+  if(user.hash!==await hashPassword(password)) return showAuthAlert(t('wrong_password'),'error');
+  currentUser=username;currentMasterPassword=password;
+  await loadPasswords();
+  document.getElementById('auth-screen').classList.add('hidden');
+  document.getElementById('app-screen').classList.remove('hidden');
+  document.getElementById('user-name').innerHTML=`👋 ${currentLang === 'ar' ? 'مرحباً' : (currentLang === 'en' ? 'Hello' : 'Здравствуйте')}, ${username}!`;
+  resetInactivityTimer();
+}
+function logout(){currentUser=null;currentMasterPassword=null;decryptedPasswords=[];document.getElementById('auth-screen').classList.remove('hidden');document.getElementById('app-screen').classList.add('hidden');document.getElementById('auth-username').value='';document.getElementById('auth-password').value='';}
+function lock(){if(currentUser){logout();showAuthAlert(t('lock_message'),'success');}}
+async function loadPasswords(){const all=await idbAllPasswords();const enc=all.find(x=>x.username===currentUser);decryptedPasswords=[];if(enc&&enc.encryptedData){try{decryptedPasswords=await decryptData(enc.encryptedData,currentMasterPassword)}catch(e){console.error(e)}}renderPasswords();}
+async function savePasswords(){const encryptedData=await encryptData(decryptedPasswords,currentMasterPassword);await idbPut('passwords',{key:`${currentUser}`,username:currentUser,encryptedData,updated:new Date().toISOString()})}
+function generateStrongPassword(length=16){const charset='abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789!@#$%^&*()_+-=[]{}|;:,.<>?';let p='';for(let i=0;i<length;i++) p+=charset.charAt(Math.floor(Math.random()*charset.length));return p}
+function generateAndFillPassword(){showAddForm();fillGeneratedPassword();}
+function fillGeneratedPassword(){document.getElementById('modal-password').value=generateStrongPassword();showModalAlert(t('generated_success'),'success');}
+function showAddForm(){document.getElementById('modal-title').innerText=t('modal_title_add');document.getElementById('modal-id').value='';document.getElementById('modal-site').value='';document.getElementById('modal-email').value='';document.getElementById('modal-password').value='';document.getElementById('modal-notes').value='';document.getElementById('modal').classList.remove('hidden');document.getElementById('modal').style.display='flex';}
+function closeModal(){document.getElementById('modal').classList.add('hidden');document.getElementById('modal').style.display='none';clearModalAlert();}
+async function savePassword(){const id=document.getElementById('modal-id').value,site=document.getElementById('modal-site').value.trim(),email=document.getElementById('modal-email').value.trim(),password=document.getElementById('modal-password').value,notes=document.getElementById('modal-notes').value.trim();if(!site||!email||!password) return showModalAlert(t('fill_required'),'error');if(id){const i=decryptedPasswords.findIndex(p=>p.id===id);if(i!==-1) decryptedPasswords[i]={...decryptedPasswords[i],site,email,password,notes,updated:new Date().toISOString()}}else{decryptedPasswords.push({id:Date.now().toString(),site,email,password,notes,created:new Date().toISOString(),updated:new Date().toISOString()})}await savePasswords();await loadPasswords();closeModal();showAlert(t('pass_saved'),'success');}
+async function deletePassword(id){if(confirm(t('confirm_delete'))){decryptedPasswords=decryptedPasswords.filter(p=>p.id!==id);await savePasswords();await loadPasswords();showAlert(t('pass_deleted'),'success');}}
+function editPassword(id){const p=decryptedPasswords.find(x=>x.id===id);if(!p) return;document.getElementById('modal-title').innerText=t('modal_title_edit');document.getElementById('modal-id').value=p.id;document.getElementById('modal-site').value=p.site;document.getElementById('modal-email').value=p.email;document.getElementById('modal-password').value=p.password;document.getElementById('modal-notes').value=p.notes||'';document.getElementById('modal').classList.remove('hidden');document.getElementById('modal').style.display='flex';}
+async function copyToClipboard(text,typeKey){try{await navigator.clipboard.writeText(text);showAlert(`${typeKey === 'password' ? t('copy_pass') : t('copy_login')} ${t('copied')}`,'success');}catch{showAlert(t('fill_required'),'error');}}
+function togglePasswordVisibility(elementId){const el=document.getElementById(elementId);const hidden=el.dataset.hidden==='1';el.textContent=hidden?el.dataset.real:'••••••••';el.dataset.hidden=hidden?'0':'1';}
+function escapeHtml(str){return String(str||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');}
+function renderPasswords(){const c=document.getElementById('passwords-list');if(!decryptedPasswords.length){c.innerHTML=`<div class="stats">${t('no_passwords')}</div>`;document.getElementById('stats').innerHTML=`${t('stats_label')} 0`;return}c.innerHTML=decryptedPasswords.map(p=>{const id='pwd_'+p.id;return `<div class="item"><div class="site">🌐 ${escapeHtml(p.site)}</div><div class="meta">📧 ${escapeHtml(p.email)}</div><div>🔑 <span id="${id}" class="pw" data-real="${escapeHtml(p.password)}" data-hidden="1">••••••••</span> <button onclick="togglePasswordVisibility('${id}')">${t('show_btn')}</button> <button onclick="copyToClipboard('${escapeHtml(p.password)}','password')">${t('copy_pass')}</button></div>${p.notes?`<div class="meta">📝 ${escapeHtml(p.notes)}</div>`:''}<div class="actions"><button onclick="editPassword('${p.id}')">${t('edit_btn')}</button><button onclick="copyToClipboard('${escapeHtml(p.email)}','login')">${t('copy_login')}</button><button onclick="deletePassword('${p.id}')" class="danger">${t('delete_btn')}</button></div></div>`}).join('');document.getElementById('stats').innerHTML=`${t('stats_label')} ${decryptedPasswords.length}`;}
+async function exportPasswords(){const payload={exportDate:new Date().toISOString(),version:'1.0',passwords:decryptedPasswords};const enc=await encryptData(payload,currentMasterPassword);const blob=new Blob([JSON.stringify(enc,null,2)],{type:'application/json'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download=`passwords_export_${currentUser}_${Date.now()}.json`;a.click();URL.revokeObjectURL(url);showAlert(t('export_success'),'success');}
+function importPasswords(){const input=document.createElement('input');input.type='file';input.accept='.json';input.onchange=async e=>{const file=e.target.files&&e.target.files[0];if(!file) return;try{const data=JSON.parse(await file.text());let imported=0;if(data.salt&&data.iv&&data.data){const decrypted=await decryptData(data,currentMasterPassword);if(Array.isArray(decrypted.passwords)){for(const p of decrypted.passwords){if(p.site&&p.email&&p.password){decryptedPasswords.push({...p,id:Date.now().toString()+Math.random(),imported:new Date().toISOString()});imported++}}}}else if(Array.isArray(data.passwords)){for(const p of data.passwords){if(p.site&&p.email&&p.password){decryptedPasswords.push({...p,id:Date.now().toString()+Math.random(),imported:new Date().toISOString()});imported++}}}else{return showAlert(t('import_error'),'error')}await savePasswords();await loadPasswords();showAlert(`${t('import_success')} ${imported}`,'success');}catch(err){console.error(err);showAlert(t('import_error'),'error')}};input.click();}
+
+window.addEventListener('mousemove',resetInactivityTimer);window.addEventListener('keypress',resetInactivityTimer);window.addEventListener('click',resetInactivityTimer);
+document.addEventListener('DOMContentLoaded',async()=>{
+  await openDB();
+  resetInactivityTimer();
+  applyLanguage();
+  document.querySelectorAll('.lang-btn').forEach(btn => {
+    btn.addEventListener('click', () => { setLanguage(btn.dataset.lang); });
+  });
+});
+</script>
+</body>
+</html>
